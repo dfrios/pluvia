@@ -135,22 +135,22 @@ export const Route = createFileRoute('/api/meta/whatsapp/v1')({
               /**
                * Procesa los datos
                */
-              // const user = {
-              //   id: userId,
-              //   name: databaseUser.message?.[0]?.name ?? '',
-              //   agreedTerms: databaseUser.message?.[0]?.agreed_terms ?? false,
-              //   status: JSON.parse(databaseUser.message?.[0]?.status ?? 'null'),
-              // };
-              // console.debug('>> user', user);
-              // const processedData = await processData(
-              //   user.id,
-              //   user.name,
-              //   user.agreedTerms,
-              //   user.status,
-              //   receivedData.entry[0]?.changes[0]?.value?.messages?.[0]?.text?.body ?? '',
-              //   // receivedData as unknown as Record<string, string>,
-              // );
-              // console.debug('>> processedData', processedData);
+              const user = {
+                id: userId,
+                name: databaseUser.message?.[0]?.name ?? '',
+                agreedTerms: databaseUser.message?.[0]?.agreed_terms ?? false,
+                status: JSON.parse(databaseUser.message?.[0]?.status ?? 'null'),
+              };
+              console.debug('>> user', user);
+              const processedData = await processData(
+                user.id,
+                user.name,
+                user.agreedTerms,
+                user.status,
+                receivedData.entry[0]?.changes[0]?.value?.messages?.[0]?.text?.body ?? '',
+                // receivedData as unknown as Record<string, string>,
+              );
+              console.debug('>> processedData', processedData);
             })(),
           );
 

@@ -6,8 +6,8 @@ import { updateStatus } from '#/utils/supabaseFunctions';
 
 const processData = async (
   userId: string,
-  _name: string,
-  _agreedTerms: boolean,
+  name: string,
+  agreedTerms: boolean,
   status: Snapshot<unknown> | null,
   message: string,
   // receivedData: Record<string, string>,
@@ -32,14 +32,11 @@ const processData = async (
 
   actor.start();
 
-  // const isCancel = message.trim().toUpperCase() === 'CANCEL';
-  // actor.send(isCancel ? { type: 'CANCEL' } : { type: 'MESSAGE', message });
-
-  // const message = 'TEST MESSAGE';
-  actor.send({ type: 'MESSAGE', message });
+  const isCanceled = message.trim().toUpperCase() === 'inicio';
+  actor.send(isCanceled ? { type: 'CANCEL' } : { type: 'MESSAGE', name, agreedTerms, message });
 
   const newSnapshot = actor.getPersistedSnapshot();
-  console.debug('\n\n====== newSnapshot:', newSnapshot, '\n\n');
+  // console.debug('\n\n====== newSnapshot:', newSnapshot, '\n\n');
   await updateStatus(userId, newSnapshot);
   actor.stop();
 

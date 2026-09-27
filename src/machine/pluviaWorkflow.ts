@@ -1,8 +1,9 @@
-import { whatsAppSendText } from '#/utils/whatsAppFunctions';
 import { setup, assign } from 'xstate';
 
 interface Message {
   type: 'MESSAGE';
+  name: string;
+  agreedTerms: boolean;
   message: string;
 }
 interface Cancel {
@@ -16,13 +17,15 @@ const pluviaWorkflow = setup({
   },
   guards: {
     isHi: ({ event }) => {
-      whatsAppSendText('Bienvenido');
-      return event.type === 'MESSAGE' && event.message.trim().toUpperCase() === 'HI';
+      console.debug('** isHi **');
+      // return event.type === 'MESSAGE' && event.message.trim().toUpperCase() === 'HI';
+      return event.type === 'MESSAGE';
     },
   },
   actions: {
     logTransition: (_, params: { step: string; message: string }) => {
       console.debug(
+        'logTransition',
         `[${new Date().toISOString()}] state=${params.step} message="${params.message}"`,
       );
     },
@@ -46,10 +49,9 @@ const pluviaWorkflow = setup({
       on: {
         MESSAGE: [
           {
-            // guard: 'isHi',
+            guard: 'isHi',
             target: '#pluvia.awaitingName',
             actions: [
-              // assign({name: ({event}) => event.message}),
               {
                 type: 'logTransition',
                 params: ({ event }) => ({ step: 'First message', message: event.message }),
