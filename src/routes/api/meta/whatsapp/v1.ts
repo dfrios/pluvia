@@ -83,51 +83,76 @@ export const Route = createFileRoute('/api/meta/whatsapp/v1')({
             ),
           );
 
+          /**
+           * Obtiene información del JSON enviado por Meta
+           */
           const username =
             receivedData.entry[0]?.changes[0]?.value?.contacts[0]?.profile?.username ?? '';
           const name = receivedData.entry[0]?.changes[0]?.value?.contacts[0]?.profile?.name ?? '';
           const cellphone = receivedData.entry[0]?.changes[0]?.value?.contacts[0]?.wa_id;
 
-          console.debug('username', username);
-          console.debug('name', name);
-          console.debug('cellphone', cellphone);
+          // console.debug('username', username);
+          // console.debug('name', name);
+          // console.debug('cellphone', cellphone);
 
-          if (!cellphone) {
-            // return responseError('DATA_ERROR', 'Invalid webhook payload: missing cellphone');
+          /**
+           * Si por algún motivo el JSON enviado por Meta no tiene número celular o username, termina la aplicación
+           */
+          if (!cellphone || !username) {
             context.waitUntil(
               log('pluvia', 'pluvia', {
                 error: 'Invalid webhook payload: missing cellphone',
-              }).catch((error) => {
-                console.error('Logging error:', error);
-              }),
+              })
+                .catch((error) => {
+                  console.error('Logging error:', error);
+                })
+                .finally(() => {
+                  return false;
+                }),
             );
           }
 
-          let userResponse;
-          context.waitUntil(() => {
-            userResponse = getUser(cellphone, username);
-            console.debug('userResponse', userResponse);
-          });
-          // const userJson: UserJson = await userResponse.json();
+          context.waitUntil(
+            (async () => {
+              /**
+               * Busca el usuario en la base de datos
+               */
+              const responseGetUser = await getUser(cellphone, username);
+              const databaseUser: Record<string, any> = await responseGetUser.json();
+              // console.debug('databaseUser', databaseUser);
 
-          /**
-           * Si no existe el usuario, lo crea en la base de datos
-           */
-          // let userId = userJson.message?.[0]?.id ?? '';
+              /**
+               * Si el usuario no existe en la base de datos, lo crea
+               */
+              let userId = databaseUser.message?.[0]?.id ?? '';
+              if (userId === '') {
+                const responseCreateUser = await createUser(cellphone, username, name);
+                userId =
+                  typeof responseCreateUser.message === 'string' ? responseCreateUser.message : '';
+                console.debug('userId', userId);
+              }
 
-          // // console.debug('>> userJson.message?.[0]?.id', userJson.message?.[0]?.id);
-          // if (!userJson.message?.[0]?.id) {
-          //   const createResponse = await createUser(cellphone, username, name);
-          //   userId = typeof createResponse.message === 'string' ? createResponse.message : '';
-          // }
-
-          // const user = {
-          //   id: userId,
-          //   name: userJson.message?.[0]?.name ?? '',
-          //   agreedTerms: userJson.message?.[0]?.agreed_terms ?? false,
-          //   status: JSON.parse(userJson.message?.[0]?.status ?? 'null'),
-          // };
-          // console.debug('>> user', user);
+              /**
+               * Procesa los datos
+               */
+              // const user = {
+              //   id: userId,
+              //   name: databaseUser.message?.[0]?.name ?? '',
+              //   agreedTerms: databaseUser.message?.[0]?.agreed_terms ?? false,
+              //   status: JSON.parse(databaseUser.message?.[0]?.status ?? 'null'),
+              // };
+              // console.debug('>> user', user);
+              // const processedData = await processData(
+              //   user.id,
+              //   user.name,
+              //   user.agreedTerms,
+              //   user.status,
+              //   receivedData.entry[0]?.changes[0]?.value?.messages?.[0]?.text?.body ?? '',
+              //   // receivedData as unknown as Record<string, string>,
+              // );
+              // console.debug('>> processedData', processedData);
+            })(),
+          );
 
           // // Procesa los datos
           // const processedData = await processData(
