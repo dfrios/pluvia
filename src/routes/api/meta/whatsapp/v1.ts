@@ -29,25 +29,19 @@ export const Route = createFileRoute('/api/meta/whatsapp/v1')({
       POST: async (props) => {
         const { request, context }: Props = props;
         try {
-          // const body = await request.formData();
-          // const receivedData = {} as WhatsAppMessage;
-          // body.forEach((value, key) => {
-          //   receivedData[key as keyof WhatsAppMessage] = value.toString();
-          // });
-
           // EJEMPLO DE MENSAJE RECIBIDO
           // {
           //   "object": "whatsapp_business_account",
           //   "entry": [
           //     {
-          //       "id": "1103754045644673",
+          //       "id": "2546228689186100",
           //       "changes": [
           //         {
           //           "value": {
           //             "messaging_product": "whatsapp",
           //             "metadata": {
-          //               "display_phone_number": "15556771269",
-          //               "phone_number_id": "1287821667750517"
+          //               "display_phone_number": "573018940435",
+          //               "phone_number_id": "1358942023963843"
           //             },
           //             "contacts": [
           //               {
@@ -56,28 +50,19 @@ export const Route = createFileRoute('/api/meta/whatsapp/v1')({
           //                   "username": "dfrios"
           //                 },
           //                 "wa_id": "573003255454",
-          //                 "user_id": "CO.1738011794994683",
-          //                 "country_code": "CO"
+          //                 "user_id": "CO.1738011794994683"
           //               }
           //             ],
           //             "messages": [
           //               {
           //                 "from": "573003255454",
           //                 "from_user_id": "CO.1738011794994683",
-          //                 "id": "wamid.HBgMNTczMDAzMjU1NDU0FQIAEhgWM0VCMDQ0NTMzMkQ1MDQ1REVCODA1OAA=",
-          //                 "timestamp": "1789319992",
+          //                 "id": "wamid.HBgMNTczMDAzMjU1NDU0FQIAEhgWM0VCMEY3NkVENUM0RTcyQzMxQkFDRQA=",
+          //                 "timestamp": "1790516228",
           //                 "text": {
-          //                   "body": "Mensaje desde Testing"
+          //                   "body": "Este es otro mensaje de prueba enviado a Pluvia"
           //                 },
-          //                 "from_logical_id": "126044539453559",
-          //                 "type": "text",
-          //                 "internal_1p_only_data": {
-          //                   "account_context": {
-          //                     "waac_id": "1403008784594539",
-          //                     "cs_id": "1287821667750517",
-          //                     "account_context_type": "non_paid_messaging"
-          //                   }
-          //                 }
+          //                 "type": "text"
           //               }
           //             ]
           //           },
@@ -93,27 +78,43 @@ export const Route = createFileRoute('/api/meta/whatsapp/v1')({
           context.waitUntil(
             log('meta', 'pluvia', receivedData as unknown as Record<string, string>).catch(
               (error) => {
-                console.error('Background logging error:', error);
+                console.error('Logging error:', error);
               },
             ),
           );
 
-          // const username =
-          //   receivedData.entry[0]?.changes[0]?.value?.contacts[0]?.profile?.username ?? '';
-          // const name = receivedData.entry[0]?.changes[0]?.value?.contacts[0]?.profile?.name ?? '';
-          // const cellphone = receivedData.entry[0]?.changes[0]?.value?.contacts[0]?.wa_id;
+          const username =
+            receivedData.entry[0]?.changes[0]?.value?.contacts[0]?.profile?.username ?? '';
+          const name = receivedData.entry[0]?.changes[0]?.value?.contacts[0]?.profile?.name ?? '';
+          const cellphone = receivedData.entry[0]?.changes[0]?.value?.contacts[0]?.wa_id;
 
-          // if (!cellphone) {
-          //   return responseError('DATA_ERROR', 'Invalid webhook payload: missing cellphone');
-          // }
+          console.debug('username', username);
+          console.debug('name', name);
+          console.debug('cellphone', cellphone);
 
-          // const userResponse = await getUser(cellphone, username);
+          if (!cellphone) {
+            // return responseError('DATA_ERROR', 'Invalid webhook payload: missing cellphone');
+            context.waitUntil(
+              log('pluvia', 'pluvia', {
+                error: 'Invalid webhook payload: missing cellphone',
+              }).catch((error) => {
+                console.error('Logging error:', error);
+              }),
+            );
+          }
+
+          let userResponse;
+          context.waitUntil(() => {
+            userResponse = getUser(cellphone, username);
+            console.debug('userResponse', userResponse);
+          });
           // const userJson: UserJson = await userResponse.json();
 
-          // /**
-          //  * Si no existe el usuario, lo crea en la base de datos
-          //  */
+          /**
+           * Si no existe el usuario, lo crea en la base de datos
+           */
           // let userId = userJson.message?.[0]?.id ?? '';
+
           // // console.debug('>> userJson.message?.[0]?.id', userJson.message?.[0]?.id);
           // if (!userJson.message?.[0]?.id) {
           //   const createResponse = await createUser(cellphone, username, name);
