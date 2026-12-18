@@ -16,3 +16,7 @@ todos.json
 .netlify
 .codegraph
 .dev.vars
+
+.agent
+.agents
+.gemini
