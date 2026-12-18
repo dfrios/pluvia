@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as SupaRouteImport } from './routes/supa'
 import { Route as TycRouteImport } from './routes/tyc'
+import { Route as ApiMetaWhatsappFlowRouteImport } from './routes/api/meta/whatsapp/flow'
 import { Route as ApiMetaWhatsappV1RouteImport } from './routes/api/meta/whatsapp/v1'
 import { Route as ApiMetaWhatsappV2RouteImport } from './routes/api/meta/whatsapp/v2'
 
@@ -36,6 +37,11 @@ const TycRoute = TycRouteImport.update({
   path: '/tyc',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiMetaWhatsappFlowRoute = ApiMetaWhatsappFlowRouteImport.update({
+  id: '/api/meta/whatsapp/flow',
+  path: '/api/meta/whatsapp/flow',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiMetaWhatsappV1Route = ApiMetaWhatsappV1RouteImport.update({
   id: '/api/meta/whatsapp/v1',
   path: '/api/meta/whatsapp/v1',
@@ -52,6 +58,7 @@ export interface FileRoutesByFullPath {
   '/about': typeof AboutRoute
   '/supa': typeof SupaRoute
   '/tyc': typeof TycRoute
+  '/api/meta/whatsapp/flow': typeof ApiMetaWhatsappFlowRoute
   '/api/meta/whatsapp/v1': typeof ApiMetaWhatsappV1Route
   '/api/meta/whatsapp/v2': typeof ApiMetaWhatsappV2Route
 }
@@ -60,6 +67,7 @@ export interface FileRoutesByTo {
   '/about': typeof AboutRoute
   '/supa': typeof SupaRoute
   '/tyc': typeof TycRoute
+  '/api/meta/whatsapp/flow': typeof ApiMetaWhatsappFlowRoute
   '/api/meta/whatsapp/v1': typeof ApiMetaWhatsappV1Route
   '/api/meta/whatsapp/v2': typeof ApiMetaWhatsappV2Route
 }
@@ -69,6 +77,7 @@ export interface FileRoutesById {
   '/about': typeof AboutRoute
   '/supa': typeof SupaRoute
   '/tyc': typeof TycRoute
+  '/api/meta/whatsapp/flow': typeof ApiMetaWhatsappFlowRoute
   '/api/meta/whatsapp/v1': typeof ApiMetaWhatsappV1Route
   '/api/meta/whatsapp/v2': typeof ApiMetaWhatsappV2Route
 }
@@ -79,6 +88,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/supa'
     | '/tyc'
+    | '/api/meta/whatsapp/flow'
     | '/api/meta/whatsapp/v1'
     | '/api/meta/whatsapp/v2'
   fileRoutesByTo: FileRoutesByTo
@@ -87,6 +97,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/supa'
     | '/tyc'
+    | '/api/meta/whatsapp/flow'
     | '/api/meta/whatsapp/v1'
     | '/api/meta/whatsapp/v2'
   id:
@@ -95,6 +106,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/supa'
     | '/tyc'
+    | '/api/meta/whatsapp/flow'
     | '/api/meta/whatsapp/v1'
     | '/api/meta/whatsapp/v2'
   fileRoutesById: FileRoutesById
@@ -104,6 +116,7 @@ export interface RootRouteChildren {
   AboutRoute: typeof AboutRoute
   SupaRoute: typeof SupaRoute
   TycRoute: typeof TycRoute
+  ApiMetaWhatsappFlowRoute: typeof ApiMetaWhatsappFlowRoute
   ApiMetaWhatsappV1Route: typeof ApiMetaWhatsappV1Route
   ApiMetaWhatsappV2Route: typeof ApiMetaWhatsappV2Route
 }
@@ -138,6 +151,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TycRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/meta/whatsapp/flow': {
+      id: '/api/meta/whatsapp/flow'
+      path: '/api/meta/whatsapp/flow'
+      fullPath: '/api/meta/whatsapp/flow'
+      preLoaderRoute: typeof ApiMetaWhatsappFlowRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/meta/whatsapp/v1': {
       id: '/api/meta/whatsapp/v1'
       path: '/api/meta/whatsapp/v1'
@@ -160,6 +180,7 @@ const rootRouteChildren: RootRouteChildren = {
   AboutRoute: AboutRoute,
   SupaRoute: SupaRoute,
   TycRoute: TycRoute,
+  ApiMetaWhatsappFlowRoute: ApiMetaWhatsappFlowRoute,
   ApiMetaWhatsappV1Route: ApiMetaWhatsappV1Route,
   ApiMetaWhatsappV2Route: ApiMetaWhatsappV2Route,
 }
