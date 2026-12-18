@@ -6,6 +6,8 @@ import { updateStatus } from '#/utils/supabaseFunctions';
 
 const processData = async (
   userId: string,
+  cellphone: string,
+  nameFromWhatsApp: string,
   name: string,
   agreedTerms: boolean,
   status: Snapshot<unknown> | null,
@@ -33,10 +35,14 @@ const processData = async (
   actor.start();
 
   const isCanceled = message.trim().toUpperCase() === 'inicio';
-  actor.send(isCanceled ? { type: 'CANCEL' } : { type: 'MESSAGE', name, agreedTerms, message });
+  actor.send(
+    isCanceled
+      ? { type: 'CANCEL' }
+      : { type: 'MESSAGE', cellphone, nameFromWhatsApp, name, agreedTerms, message },
+  );
 
   const newSnapshot = actor.getPersistedSnapshot();
-  // console.debug('\n\n====== newSnapshot:', newSnapshot, '\n\n');
+  console.debug('\n\n====== newSnapshot:', newSnapshot, '\n\n');
   await updateStatus(userId, newSnapshot);
   actor.stop();
 

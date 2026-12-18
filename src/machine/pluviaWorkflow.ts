@@ -2,6 +2,8 @@ import { setup, assign } from 'xstate';
 
 interface Message {
   type: 'MESSAGE';
+  cellphone: string;
+  nameFromWhatsApp: string;
   name: string;
   agreedTerms: boolean;
   message: string;
@@ -12,14 +14,20 @@ interface Cancel {
 
 const pluviaWorkflow = setup({
   types: {
-    context: {} as { name: string; task: string },
+    context: {} as {
+      cellphone: string;
+      nameFromWhatsApp: string;
+      name: string;
+      agreedTerms: string;
+      task: string;
+    },
     events: {} as Message | Cancel,
   },
   guards: {
-    isHi: ({ event }) => {
-      console.debug('** isHi **');
-      // return event.type === 'MESSAGE' && event.message.trim().toUpperCase() === 'HI';
-      return event.type === 'MESSAGE';
+    isNameSet: ({ context, event }) => {
+      const output = event.type === 'MESSAGE' && context.name.trim() !== '';
+      console.debug('** isNameSet:', output);
+      return output;
     },
   },
   actions: {
@@ -29,12 +37,18 @@ const pluviaWorkflow = setup({
         `[${new Date().toISOString()}] state=${params.step} message="${params.message}"`,
       );
     },
-    resetContext: assign({ name: undefined, task: undefined }),
+    resetContext: assign({
+      cellphone: undefined,
+      nameFromWhatsApp: undefined,
+      name: undefined,
+      agreedTerms: undefined,
+      task: undefined,
+    }),
   },
 }).createMachine({
   id: 'pluvia',
   initial: 'awaitingFirstMessage',
-  context: { name: '', task: '' },
+  context: { cellphone: '', nameFromWhatsApp: '', name: '', agreedTerms: '', task: '' },
   on: {
     CANCEL: {
       target: '.awaitingFirstMessage',
@@ -49,20 +63,38 @@ const pluviaWorkflow = setup({
       on: {
         MESSAGE: [
           {
-            guard: 'isHi',
+            guard: 'isNameSet',
             target: '#pluvia.awaitingName',
             actions: [
+              assign({
+                cellphone: ({ event }) => event.cellphone,
+                nameFromWhatsApp: ({ event }) => event.nameFromWhatsApp,
+                name: ({ event }) => event.name,
+                agreedTerms: ({ event }) => String(event.agreedTerms),
+              }),
               {
                 type: 'logTransition',
-                params: ({ event }) => ({ step: 'First message', message: event.message }),
+                params: ({ event }) => ({
+                  step: 'awaitingFirstMessage',
+                  message: `El usuario con cel ${event.cellphone} y nombre "${event.name}" ya tiene configurado su nombre`,
+                }),
               },
             ],
           },
           {
             actions: [
+              assign({
+                cellphone: ({ event }) => event.cellphone,
+                nameFromWhatsApp: ({ event }) => event.nameFromWhatsApp,
+                name: ({ event }) => event.name,
+                agreedTerms: ({ event }) => String(event.agreedTerms),
+              }),
               {
                 type: 'logTransition',
-                params: ({ event }) => ({ step: 'First message REJECTED', message: event.message }),
+                params: ({ event }) => ({
+                  step: 'awaitingFirstMessage',
+                  message: `El usuario con cel ${event.cellphone} no ha configurado su nombre`,
+                }),
               },
             ],
           },

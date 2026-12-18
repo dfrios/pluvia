@@ -18,10 +18,10 @@ interface UserJsonMessage {
   status: string | null;
   status_updated_at: string;
 }
-interface UserJson {
-  error: boolean;
-  message?: Array<UserJsonMessage>;
-}
+// interface UserJson {
+//   error: boolean;
+//   message?: Array<UserJsonMessage>;
+// }
 
 export const Route = createFileRoute('/api/meta/whatsapp/v1')({
   server: {
@@ -88,7 +88,8 @@ export const Route = createFileRoute('/api/meta/whatsapp/v1')({
            */
           const username =
             receivedData.entry[0]?.changes[0]?.value?.contacts[0]?.profile?.username ?? '';
-          const name = receivedData.entry[0]?.changes[0]?.value?.contacts[0]?.profile?.name ?? '';
+          const nameFromWhatsApp =
+            receivedData.entry[0]?.changes[0]?.value?.contacts[0]?.profile?.name ?? '';
           const cellphone = receivedData.entry[0]?.changes[0]?.value?.contacts[0]?.wa_id;
 
           // console.debug('username', username);
@@ -126,7 +127,7 @@ export const Route = createFileRoute('/api/meta/whatsapp/v1')({
                */
               let userId = databaseUser.message?.[0]?.id ?? '';
               if (userId === '') {
-                const responseCreateUser = await createUser(cellphone, username, name);
+                const responseCreateUser = await createUser(cellphone, username, '');
                 userId =
                   typeof responseCreateUser.message === 'string' ? responseCreateUser.message : '';
                 console.debug('userId', userId);
@@ -137,6 +138,8 @@ export const Route = createFileRoute('/api/meta/whatsapp/v1')({
                */
               const user = {
                 id: userId,
+                cellphone,
+                nameFromWhatsApp,
                 name: databaseUser.message?.[0]?.name ?? '',
                 agreedTerms: databaseUser.message?.[0]?.agreed_terms ?? false,
                 status: JSON.parse(databaseUser.message?.[0]?.status ?? 'null'),
@@ -144,6 +147,8 @@ export const Route = createFileRoute('/api/meta/whatsapp/v1')({
               console.debug('>> user', user);
               const processedData = await processData(
                 user.id,
+                user.cellphone,
+                user.nameFromWhatsApp,
                 user.name,
                 user.agreedTerms,
                 user.status,
